@@ -1,0 +1,50 @@
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      server:
+        webmvc:
+          routes:
+            - id: m1-route
+              uri: lb://m1
+              predicates:
+                - Path=/games/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: m1querycircuitbreaker
+                    fallbackUri: forward:/fallback/games
+                    statusCodes:
+                      - 500
+                      - 502
+                      - 503
+                      - 504
+    circuitbreaker:
+      resilience4j:
+        disable-time-limiter: true
+        disable-thread-pool: true
+resilience4j:
+  ratelimiter:
+    metrics:
+      enabled: false
+    instances:
+      ratelimiter:
+        limit-for-period: 10
+        limit-refresh-period:
+          seconds: 10
+        timeout-duration:
+          seconds: 0
+  circuitbreaker:
+    instances:
+      m1querycircuitbreaker:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        wait-duration-in-open-state:
+          seconds: 10
+        failure-rate-threshold: 50
+        event-consumer-buffer-size: 10
+        register-health-indicator: true
+        permittedNumberOfCallsInHalfOpenState: 3

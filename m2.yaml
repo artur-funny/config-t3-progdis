@@ -1,0 +1,24 @@
+spring:
+  graphql:
+    graphiql:
+      enabled: true
+  ai:
+    google:
+      genai:
+        api-key: ${ai.api-key}
+        chat:
+          model: ${ai.model:gemini-3.5-flash-lite}
+        embedding:
+          api-key: ${ai.api-key}
+          embedding-model: gemini-embedding-001
+resilience4j:
+  ratelimiter:
+    instances:
+      m2responselimiter:
+        limit-for-period: 10
+        limit-refresh-period:
+          seconds: 20
+        timeout-duration:
+          seconds: 0
+server:
+  port: 8082

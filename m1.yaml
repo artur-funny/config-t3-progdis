@@ -1,0 +1,76 @@
+m1:
+  lambdaurl:
+    ${LAMBDA_URL:http://localhost:8083/validate}
+resilience4j:
+  retry:
+    instances:
+      m2queryretry:
+        max-attempts: 3
+        wait-duration:
+          seconds: 1
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 1.2
+        exponential-max-wait-duration:
+          seconds: 2
+        ignore-exceptions:
+          - io.github.resilience4j.ratelimiter.RequestNotPermitted
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+          - io.github.resilience4j.bulkhead.BulkheadFullException
+      m3queryretry:
+        max-attempts: 3
+        wait-duration:
+          seconds: 1
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 1.2
+        exponential-max-wait-duration:
+          seconds: 2
+        ignore-exceptions:
+          - io.github.resilience4j.ratelimiter.RequestNotPermitted
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+  circuitbreaker:
+    instances:
+      m2querycircuitbreaker:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 12
+        wait-duration-in-open-state:
+          seconds: 10
+        failure-rate-threshold: 50
+        event-consumer-buffer-size: 10
+        register-health-indicator: true
+        automatic-transition-from-open-to-half-open-enabled: true
+        ignore-exceptions:
+          - io.github.resilience4j.ratelimiter.RequestNotPermitted
+          - io.github.resilience4j.bulkhead.BulkheadFullException
+      m3querycircuitbreaker:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 12
+        wait-duration-in-open-state:
+          seconds: 10
+        failure-rate-threshold: 50
+        event-consumer-buffer-size: 10
+        register-health-indicator: true
+        automatic-transition-from-open-to-half-open-enabled: true
+        ignore-exceptions:
+          - io.github.resilience4j.ratelimiter.RequestNotPermitted
+  ratelimiter:
+    instances:
+      m2queryratelimit:
+        timeout-duration:
+          seconds: 0
+        limit-refresh-period:
+          seconds: 10
+        limit-for-period: 10
+      m3queryratelimit:
+        timeout-duration:
+          seconds: 0
+        limit-refresh-period:
+          seconds: 12
+        limit-for-period: 12
+  bulkhead:
+    instances:
+      m2querybulkhead:
+        max-concurrent-calls: 5
+        max-wait-duration:
+          seconds: 1
+server:
+  port: 8081 #eu quando eu esqueço de setar a porta

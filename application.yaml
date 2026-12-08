@@ -1,0 +1,63 @@
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_ZONE:http://localhost:8761/eureka,http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+management:
+  tracing:
+    sampling:
+      probability: 1
+    export:
+      zipkin:
+        endpoint: ${ZIPKIN:http://localhost:9411/api/v2/spans}
+  endpoint:
+    health:
+      show-details: always
+    chaosmonkey:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include:
+          - refresh
+          - health
+          - info
+          - metrics
+          - prometheus
+          - circuitbreakers
+          - ratelimiters
+          - bulkheads
+          - chaosmonkey
+  observations:
+    key-values:
+      application: ${spring.application.name}
+  metrics:
+    tags:
+      application: $${spring.application.name}
+chaos:
+  monkey:
+    enabled: false
+    watcher:
+      controller: true
+      restController: true
+      service: true
+      repository: false
+      component: false
+    assaults:
+      level: 1
+      latency-active: false
+      latency-range-start: 2000
+      latency-range-end: 5000
+      exceptions-active: true
+      kill-application-active: off
+m1:
+  greeting:
+    "Olá, está é a config remota"
+  resilient:
+    true
+m2:
+  mock:
+    true
+  resilient:
+    true
